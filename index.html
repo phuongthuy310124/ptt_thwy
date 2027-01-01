@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bầu Trời Đêm Nhả Buồn ✨</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      overflow: hidden; height: 100vh; color: #fff;
+      background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+    }
+    canvas { position: fixed; inset: 0; z-index: 1; }
+    .moon {
+      position: fixed; top: 8%; right: 12%; width: 75px; height: 75px;
+      border-radius: 50%; box-shadow: -14px 14px 0 0 #fdf6e3;
+      filter: drop-shadow(0 0 25px rgba(253, 246, 227, 0.5));
+      z-index: 2; animation: float 7s ease-in-out infinite;
+    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .card {
+      position: relative; z-index: 10; width: 90%; max-width: 450px;
+      background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 24px;
+      padding: 34px 26px; text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card.hidden { opacity: 0; transform: translateY(30px) scale(0.95); pointer-events: none; }
+    h1 { font-size: 24px; margin-bottom: 10px; color: #f8f9fa; text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+    p { font-size: 14.5px; color: #b8c1ec; line-height: 1.6; margin-bottom: 22px; }
+    textarea {
+      width: 100%; height: 105px; background: rgba(10, 14, 26, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px;
+      padding: 15px; color: #fff; font-size: 15px; resize: none; outline: none;
+    }
+    textarea:focus { border-color: #ffe6a7; box-shadow: 0 0 18px rgba(255, 230, 167, 0.2); }
+    button {
+      margin-top: 20px; padding: 13px 30px; border: none; border-radius: 50px;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      color: #121526; font-size: 15px; font-weight: bold; cursor: pointer;
+      box-shadow: 0 8px 25px rgba(142, 197, 252, 0.35); transition: 0.3s;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(142, 197, 252, 0.55); }
+    #fly {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 9; font-style: italic; font-size: 20px; color: #fff3b0;
+      text-shadow: 0 0 20px rgba(255, 243, 176, 0.9); pointer-events: none; opacity: 0;
+    }
+    .anim { animation: flyUp 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @keyframes flyUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -45vh) scale(0.05); filter: blur(5px); }
+    }
+    .msg {
+      position: fixed; z-index: 12; width: 88%; max-width: 480px; text-align: center;
+      opacity: 0; transform: translateY(20px); pointer-events: none; transition: 1.2s;
+    }
+    .msg.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .quote { font-size: 21px; line-height: 1.6; color: #fdf6e3; text-shadow: 0 0 25px rgba(253,246,227,0.5); margin-bottom: 24px; }
+    .btn-sub { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); box-shadow: none; }
+  </style>
+</head>
+<body>
+  <div class="moon"></div>
+  <canvas id="sky"></canvas>
+  <div class="card" id="card">
+    <h1>Gửi Lại Bầu Trời Đêm</h1>
+    <p>Viết xuống một áp lực hoặc điều khiến bạn mệt mỏi hôm nay. Hãy để bầu trời đêm giữ hộ bạn.</p>
+    <textarea id="inp" placeholder="Hôm nay mình cảm thấy..."></textarea>
+    <button onclick="send()">Thả lên bầu trời ✨</button>
+  </div>
+  <div id="fly"></div>
+  <div class="msg" id="msg">
+    <div class="quote" id="q"></div>
+    <button class="btn-sub" onclick="again()">Viết tiếp một điều khác</button>
+  </div>
+  <script>
+    const c = document.getElementById('sky'), ctx = c.getContext('2d');
+    let w, h, stars = [], shoots = [], parts = [];
+    const quotes = [
+      "“Bầu trời tối nhất cũng là nơi những vì sao sáng rõ nhất. Bạn đã cố gắng rất nhiều rồi.”",
+      "“Không sao cả nếu hôm nay bạn chưa làm tốt mọi thứ. Nghỉ ngơi một chút rồi mai lại tiếp tục.”",
+      "“Mọi đám mây rồi sẽ trôi qua, để lại khoảng trời bình yên vốn thuộc về bạn.”",
+      "“Nỗi buồn này đã hóa thành một ánh sao nhỏ trên kia rồi. Nhẹ lòng nhé!”"
+    ];
+    function resize() { w = c.width = innerWidth; h = c.height = innerHeight; }
+    onresize = resize; resize();
+    for (let i = 0; i < 150; i++) stars.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.6+0.3, a: Math.random(), s: Math.random()*0.015+0.005 });
+    function shoot(x, y) { shoots.push({ x: x || Math.random()*w*0.8, y: y || Math.random()*h*0.3, l: 110, s: 13, a: 1 }); }
+    function burst(x, y) {
+      for (let i = 0; i < 45; i++) {
+        let ang = Math.random()*Math.PI*2, sp = Math.random()*3.5+0.8;
+        parts.push({ x, y, vx: Math.cos(ang)*sp, vy: Math.sin(ang)*sp, r: Math.random()*2.5+1, a: 1 });
+      }
+      stars.push({ x, y, r: 2.8, a: 1, s: 0.02 });
+    }
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+      stars.forEach(s => {
+        s.a += s.s; if (s.a > 1 || s.a < 0.15) s.s = -s.s;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.fill();
+      });
+      for (let i = shoots.length - 1; i >= 0; i--) {
+        let ss = shoots[i]; ss.x += ss.s*0.7; ss.y += ss.s*0.7; ss.a -= 0.018;
+        if (ss.a <= 0) { shoots.splice(i, 1); continue; }
+        let g = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.l*0.7, ss.y - ss.l*0.7);
+        g.addColorStop(0, `rgba(255,250,220,${ss.a})`); g.addColorStop(1, 'transparent');
+        ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y); ctx.lineTo(ss.x - ss.l*0.7, ss.y - ss.l*0.7); ctx.stroke();
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        let p = parts[i]; p.x += p.vx; p.y += p.vy; p.a -= 0.014;
+        if (p.a <= 0) { parts.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,243,176,${p.a})`; ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+    setInterval(() => { if (Math.random() < 0.6) shoot(); }, 3500);
+    function send() {
+      const txt = document.getElementById('inp').value.trim();
+      if (!txt) return document.getElementById('inp').focus();
+      document.getElementById('card').classList.add('hidden');
+      const f = document.getElementById('fly');
+      f.innerText = txt; f.classList.remove('anim'); void f.offsetWidth; f.classList.add('anim');
+      setTimeout(() => { burst(w/2, h*0.22); shoot(w*0.25, h*0.12); }, 1650);
+      setTimeout(() => {
+        document.getElementById('q').innerText = quotes[Math.floor(Math.random()*quotes.length)];
+        document.getElementById('msg').classList.add('show');
+      }, 2400);
+    }
+    function again() {
+      document.getElementById('inp').value = '';
+      document.getElementById('msg').classList.remove('show');
+      setTimeout(() => document.getElementById('card').classList.remove('hidden'), 400);
+    }
+  </script>
+</body>
+</html>
