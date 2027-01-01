@@ -1,6 +1,7 @@
 const c = document.getElementById('sky'), ctx = c.getContext('2d');
-let w, h, stars = [], shoots = [], parts = [], savedStars = JSON.parse(localStorage.getItem('gocdem_stars') || '[]');
-let dust = Number(localStorage.getItem('gocdem_dust') || 20);
+let w, h, stars = [], shoots = [], parts = [], ripples = [];
+let savedStars = JSON.parse(localStorage.getItem('gocdem_stars') || '[]');
+let dust = Number(localStorage.getItem('gocdem_dust') ?? 20);
 let owned = JSON.parse(localStorage.getItem('gocdem_owned') || '["bg_default"]');
 let activeBrush = localStorage.getItem('gocdem_brush') || 'default';
 let currentMood = 'auto', showLines = false, isDrawing = false;
@@ -9,7 +10,10 @@ function resize() { w = c.width = innerWidth; h = c.height = innerHeight; }
 onresize = resize; resize();
 for (let i = 0; i < 160; i++) stars.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.6+0.3, a: Math.random(), s: Math.random()*0.015+0.005 });
 
-function addDust(n) { dust += n; localStorage.setItem('gocdem_dust', dust); document.getElementById('dustCount').innerText = `✨ ${dust} Bụi sao`; }
+function addDust(n) {
+  dust += n; localStorage.setItem('gocdem_dust', dust);
+  document.getElementById('dustCount').innerText = `✨ ${dust} Bụi sao`;
+}
 addDust(0);
 if (localStorage.getItem('gocdem_reflex')) document.getElementById('bestReflex').innerText = `${localStorage.getItem('gocdem_reflex')} ms`;
 
@@ -36,7 +40,6 @@ function renderShop() {
 function openPanel(id) { closeAllPanels(); if (id === 'shop') renderShop(); document.getElementById(id).classList.remove('hidden'); }
 function closeAllPanels() { ['card', 'arcade', 'shop', 'reflexBox', 'memoryBox'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('msg').classList.remove('show'); }
 function setMood(m, el) { currentMood = m; document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
-
 function detectMood(txt) {
   if (currentMood !== 'auto') return currentMood;
   const t = txt.toLowerCase();
@@ -53,7 +56,7 @@ function burst(x, y, color = '#bae6fd', count = 20, saveTxt = null) {
   if (saveTxt) { savedStars.push({ x, y, r: 5.5, a: 1, s: 0.02, color, text: saveTxt }); localStorage.setItem('gocdem_stars', JSON.stringify(savedStars)); }
 }
 
-c.addEventListener('pointerdown', (e) => { isDrawing = true; checkInteraction(e.clientX, e.clientY, true); });
+c.addEventListener('pointerdown', (e) => { isDrawing = true; ripples.push({ x: e.clientX, y: e.clientY, r: 2, a: 0.7 }); checkInteraction(e.clientX, e.clientY, true); });
 c.addEventListener('pointermove', (e) => { if (isDrawing || gameActive) checkInteraction(e.clientX, e.clientY, false); });
 window.addEventListener('pointerup', () => isDrawing = false);
 
@@ -79,6 +82,7 @@ function showToast(text) { const t = document.getElementById('toast'); t.innerTe
 function loop() {
   ctx.clearRect(0, 0, w, h);
   stars.forEach(s => { s.a += s.s; if (s.a > 1 || s.a < 0.15) s.s = -s.s; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.fill(); });
+  for (let i = ripples.length - 1; i >= 0; i--) { let rp = ripples[i]; rp.r += 1.8; rp.a -= 0.02; if (rp.a <= 0) { ripples.splice(i, 1); continue; } ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI*2); ctx.strokeStyle = `rgba(254, 240, 138, ${rp.a})`; ctx.stroke(); }
   if (showLines && savedStars.length > 1) { ctx.strokeStyle = 'rgba(254, 240, 138, 0.4)'; ctx.beginPath(); ctx.moveTo(savedStars[0].x, savedStars[0].y); for (let i = 1; i < savedStars.length; i++) ctx.lineTo(savedStars[i].x, savedStars[i].y); ctx.stroke(); }
   savedStars.forEach(s => { s.a += s.s; if (s.a > 1 || s.a < 0.5) s.s = -s.s; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fillStyle = s.color; ctx.shadowBlur = 16; ctx.shadowColor = s.color; ctx.fill(); ctx.shadowBlur = 0; });
   for (let i = shoots.length - 1; i >= 0; i--) { let ss = shoots[i]; ss.x += ss.s*0.65; ss.y += ss.s*0.75; if (!ss.catchable) ss.a -= 0.018; if (ss.a <= 0 || ss.y > h + 50) { shoots.splice(i, 1); continue; } let g = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.l*0.65, ss.y - ss.l*0.75); g.addColorStop(0, ss.color); g.addColorStop(1, 'transparent'); ctx.strokeStyle = g; ctx.lineWidth = ss.catchable ? 4 : 2.2; ctx.beginPath(); ctx.moveTo(ss.x, ss.y); ctx.lineTo(ss.x - ss.l*0.65, ss.y - ss.l*0.75); ctx.stroke(); }
@@ -86,6 +90,8 @@ function loop() {
   requestAnimationFrame(loop);
 }
 loop();
+
+setInterval(() => { if (!gameActive && Math.random() < 0.45) shoots.push({ x: Math.random()*w*0.8, y: Math.random()*h*0.25, l: 110, s: 13, a: 1, color: '#fef9c3' }); }, 4000);
 
 function send() {
   const txt = document.getElementById('inp').value.trim();
