@@ -17,12 +17,36 @@ const shopItems = [
 ];
 
 const replies = {
-  happy: ["“Năng lượng tích cực này vừa thắp sáng cả một góc trời đêm rồi. Giữ mãi nhé!”", "“Tuyệt vời quá, ngôi sao sáng nhất đêm nay dành để ăn mừng chuyện vui của bạn ✨”"],
-  sad: ["“Hôm nay mệt rồi, cứ để bầu trời đêm giữ hộ nỗi buồn này nhé. Nghỉ ngơi chút đi.”", "“Không sao cả nếu mọi thứ chưa như ý. Bạn đã cố gắng rất nhiều rồi.”"],
-  school: ["“Áp lực bài vở điểm số đúng là mệt thật, nhưng điểm số không quyết định toàn bộ giá trị của bạn đâu 📚”", "“Nghỉ 15 phút nghe nhạc chill ở đây cho nhẹ đầu rồi chiến tiếp!”"],
-  love: ["“Chuyện tình cảm tuổi học trò lúc nào cũng rung rinh khó đoán nhỉ... Cứ chân thành và giữ nụ cười nhé 💌”", "“Bạn vẫn là một ngôi sao rất đặc biệt trên bầu trời riêng của mình ✨”"],
-  troll: ["“Cảnh báo: Bầu trời đêm vừa từ chối tiếp nhận thông điệp hơi bị mất vệ sinh này 🚀”", "“Vũ trụ cạn lời với bạn luôn á... Thả cái gì thơ mộng hơn đi bạn ơi 😂”", "“Tín hiệu quá mặn! Đề nghị bạn uống thêm nước lọc trước khi tâm sự tiếp 🤣”"],
-  gibberish: ["“Bạn đang gõ mật mã người ngoài hành tinh hay mèo vừa đi ngang qua bàn phím vậy? 🛸”", "“Vũ trụ cố gắng dịch dòng tín hiệu này nhưng... bó tay toàn tập 😅”"]
+  greet: [
+    "“Xin chào người anh em! Tín hiệu kết nối với vũ trụ đã thông suốt 100% 🛸”",
+    "“Hello! Bầu trời đêm nay đang mở cửa đón bạn, thử mấy trò chơi ở góc trên chưa? ✨”"
+  ],
+  happy: [
+    "“Năng lượng tích cực này vừa thắp sáng cả một góc trời đêm rồi. Giữ mãi nhé!”",
+    "“Tuyệt vời quá, ngôi sao sáng nhất đêm nay dành để ăn mừng chuyện vui của bạn ✨”",
+    "“Cười tươi thế này thì vận may sắp gõ cửa liên tục rồi đây 😄”"
+  ],
+  sad: [
+    "“Hôm nay mệt rồi, cứ để bầu trời đêm giữ hộ nỗi buồn này nhé. Nghỉ ngơi chút đi.”",
+    "“Không sao cả nếu mọi thứ chưa như ý. Bạn đã cố gắng rất nhiều rồi.”"
+  ],
+  school: [
+    "“Áp lực bài vở điểm số đúng là mệt thật, nhưng điểm số không quyết định toàn bộ giá trị của bạn đâu 📚”",
+    "“Nghỉ 15 phút nghe nhạc chill ở đây cho nhẹ đầu rồi chiến tiếp!”"
+  ],
+  love: [
+    "“Chuyện tình cảm tuổi học trò lúc nào cũng rung rinh khó đoán nhỉ... Cứ chân thành và giữ nụ cười nhé 💌”",
+    "“Bạn vẫn là một ngôi sao rất đặc biệt trên bầu trời riêng của mình ✨”"
+  ],
+  troll: [
+    "“Cảnh báo: Bầu trời đêm vừa từ chối tiếp nhận thông điệp hơi bị mất vệ sinh này 🚀”",
+    "“Vũ trụ cạn lời với bạn luôn á... Thả cái gì thơ mộng hơn đi bạn ơi 😂”",
+    "“Tín hiệu quá mặn! Đề nghị bạn uống thêm nước lọc trước khi tâm sự tiếp 🤣”"
+  ],
+  gibberish: [
+    "“Bạn đang gõ mật mã người ngoài hành tinh hay mèo vừa đi ngang qua bàn phím vậy? 🛸”",
+    "“Vũ trụ cố gắng dịch dòng tín hiệu này nhưng... bó tay toàn tập 😅”"
+  ]
 };
 
 const fortunes = [
