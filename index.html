@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Góc Đêm 🌙 — Vũ Trụ Chill & Arcade</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <div class="nebula"></div>
@@ -22,13 +22,21 @@
 
   <div class="card" id="card">
     <h1>Góc Đêm 🌙</h1>
-    <p class="sub">Chọn hình dáng chòm sao cố định trước khi thả lên trời (+15 Bụi sao):</p>
-    <div class="moods">
+    <p class="sub" style="margin-bottom:8px">1. Chọn hình chòm sao:</p>
+    <div class="moods" id="shapeList">
       <button class="m-btn active" onclick="setShape('heart', this)">❤️ Trái Tim</button>
       <button class="m-btn" onclick="setShape('star', this)">⭐ Ngôi Sao</button>
       <button class="m-btn" onclick="setShape('crown', this)">👑 Vương Miện</button>
       <button class="m-btn" onclick="setShape('dipper', this)">🌌 Bắc Đẩu</button>
       <button class="m-btn" onclick="setShape('random', this)">🎲 Ngẫu nhiên</button>
+    </div>
+    <p class="sub" style="margin-bottom:8px">2. Chọn tâm trạng (hoặc để Tự nhận diện):</p>
+    <div class="moods" id="moodList">
+      <button class="m-btn active" onclick="setMood('auto', this)">✨ Tự nhận diện</button>
+      <button class="m-btn" onclick="setMood('happy', this)">🥳 Vui / Khen</button>
+      <button class="m-btn" onclick="setMood('sad', this)">🌧️ Buồn / Mệt</button>
+      <button class="m-btn" onclick="setMood('love', this)">💌 Crush</button>
+      <button class="m-btn" onclick="setMood('troll', this)">🤣 Lầy lội</button>
     </div>
     <textarea id="inp" placeholder="Kể gì đi, vũ trụ đang nghe..."></textarea>
     <button class="btn-send" onclick="send()">Thả lên trời ✨</button>
@@ -39,7 +47,7 @@
     <p class="sub">Chơi game kiếm <b>Bụi sao</b> mua vé trình diễn pháo hoa & sao băng!</p>
     <div class="g-item" onclick="openPanel('catchSetup')"><div><b>🌠 Hứng Sao Băng (30s)</b><br><small>Chọn vợt cá, xô rác, cái bát... để hứng đủ loại sao!</small></div><span>▶</span></div>
     <div class="g-item" onclick="startDodgeGame()"><div><b>🛸 Né Bão Thiên Thạch (20s)</b><br><small>Lái phi thuyền né thiên thạch đang lao tới</small></div><span>▶</span></div>
-    <div class="g-item" onclick="openPanel('archerBox'); initArcher()"><div><b>🎯 Bắn Cung Chòm Sao</b><br><small>Bấm giữ chuột để ngắm bắn trúng bia sáng trên trời</small></div><span>▶</span></div>
+    <div class="g-item" onclick="openPanel('archerBox'); initArcher()"><div><b>🎯 Bắn Cung Chòm Sao</b><br><small>Bấm nút bắn mũi tên trúng bia sáng trên trời</small></div><span>▶</span></div>
     <div class="g-item" onclick="openPanel('memoryBox'); startMemoryGame()"><div><b>🧠 Ghi Nhớ Chòm Sao</b><br><small>Nhìn thứ tự sao sáng và bấm lặp lại theo cấp độ</small></div><span>▶</span></div>
     <div class="g-item" onclick="openPanel('reflexBox'); resetReflex()"><div><b>⚡ Đo Phản Xạ Ánh Sao</b><br><small>Kỷ lục nhanh nhất: <b id="bestReflex">Chưa có</b></small></div><span>▶</span></div>
     <div class="g-item" onclick="rollFortune()"><div><b>🔮 Gieo Quẻ Nhân Phẩm</b><br><small>Bốc thẻ bài định mệnh (+5 Bụi sao)</small></div><span>▶</span></div>
@@ -64,7 +72,7 @@
 
   <div class="card hidden" id="archerBox">
     <h1>Bắn Cung Chòm Sao 🎯</h1>
-    <p class="sub" id="archerStatus">Bấm vào nút BẮN MŨI TÊN khi tâm ngắm đi qua ngôi sao mục tiêu!</p>
+    <p class="sub" id="archerStatus">Bấm nút BẮN MŨI TÊN khi bia sáng bay qua giữa!</p>
     <button class="btn-send" onclick="shootArrow()">🏹 BẮN MŨI TÊN</button><br><br>
     <button class="btn-sub" onclick="stopArcher(); openPanel('arcade')">⬅ Quay lại</button>
   </div>
@@ -94,6 +102,6 @@
   <div class="msg" id="msg"><div class="quote" id="q"></div><button class="btn-sub" onclick="openPanel('card')">✍️ Viết tiếp</button><button class="btn-sub" onclick="openPanel('arcade')">🎮 Chơi mini-game</button><button class="btn-sub" onclick="closeAllPanels()">🌌 Ngắm trời</button></div>
   <div id="toast"></div>
 
-  <script src="audio.js?v=6"></script><script src="data.js?v=6"></script><script src="games.js?v=6"></script><script src="app.js?v=6"></script>
+  <script src="audio.js?v=7"></script><script src="data.js?v=7"></script><script src="games.js?v=7"></script><script src="app.js?v=7"></script>
 </body>
 </html>
