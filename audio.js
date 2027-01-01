@@ -1,82 +1,51 @@
-let lofiOn = false, audioCtx = null, lofiInterval = null, rainNode = null;
+let soundMode = 0, audioCtx = null, musicInt = null, noiseNode = null;
+const modeNames = ['🔇 Nhạc: Tắt', '🌧️ Lofi & Mưa', '🎶 Hộp Nhạc Đêm', '🌊 Sóng & Gió'];
 
 function toggleLofi() {
-  lofiOn = !lofiOn;
+  soundMode = (soundMode + 1) % 4;
   const btn = document.getElementById('sndBtn');
-  if (lofiOn) {
-    btn.innerText = '🎧 Lofi & Mưa: Bật';
-    btn.classList.add('active');
-    startAudioEngine();
-    showToast('🎧 Đang phát nhạc nền Lofi Piano & tiếng mưa đêm...');
-  } else {
-    btn.innerText = '🎧 Lofi & Mưa: Tắt';
-    btn.classList.remove('active');
-    stopAudioEngine();
-  }
+  btn.innerText = modeNames[soundMode];
+  stopAudio();
+  if (soundMode > 0) { btn.classList.add('active'); startAudio(soundMode); showToast(`🎧 Đang phát: ${modeNames[soundMode]}`); }
+  else btn.classList.remove('active');
 }
 
-function startAudioEngine() {
+function startAudio(mode) {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
+  const bufSize = audioCtx.sampleRate * 2, buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate), data = buffer.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < bufSize; i++) { let w = Math.random()*2-1; data[i] = (last + 0.02*w)/1.02; last = data[i]; data[i] *= (mode === 3 ? 0.28 : 0.16); }
+  noiseNode = audioCtx.createBufferSource(); noiseNode.buffer = buffer; noiseNode.loop = true;
+  const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = mode === 3 ? 280 : 420;
+  noiseNode.connect(filter); filter.connect(audioCtx.destination); noiseNode.start();
 
-  const bufSize = audioCtx.sampleRate * 2;
-  const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  let lastOut = 0.0;
-  for (let i = 0; i < bufSize; i++) {
-    let white = Math.random() * 2 - 1;
-    data[i] = (lastOut + (0.02 * white)) / 1.02;
-    lastOut = data[i];
-    data[i] *= 0.18;
-  }
-  rainNode = audioCtx.createBufferSource();
-  rainNode.buffer = buffer; rainNode.loop = true;
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'lowpass'; filter.frequency.value = 420;
-  rainNode.connect(filter); filter.connect(audioCtx.destination);
-  rainNode.start();
-
-  const chords = [
-    [261.63, 329.63, 392.00, 493.88],
-    [220.00, 261.63, 329.63, 392.00],
-    [174.61, 220.00, 261.63, 329.63],
-    [196.00, 246.94, 293.66, 349.23]
-  ];
+  const chords = mode === 2 ? [[523.25,659.25,783.99],[493.88,587.33,783.99],[440,523.25,659.25],[392,493.88,587.33]] : [[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,349.23]];
   let step = 0;
-  playChord(chords[0]);
-  lofiInterval = setInterval(() => {
+  const playStep = () => {
+    if (soundMode === 0) return;
+    chords[step].forEach((f, idx) => setTimeout(() => {
+      if (soundMode === 0) return;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = mode === 2 ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime); g.gain.linearRampToValueAtTime(0.035, audioCtx.currentTime + 0.2);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.4);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 2.5);
+    }, idx * (mode === 2 ? 220 : 140)));
     step = (step + 1) % chords.length;
-    playChord(chords[step]);
-  }, 3200);
+  };
+  playStep(); musicInt = setInterval(playStep, mode === 2 ? 2400 : 3200);
 }
 
-function playChord(notes) {
-  if (!lofiOn || !audioCtx) return;
-  notes.forEach((freq, idx) => {
-    setTimeout(() => {
-      if (!lofiOn) return;
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.035, audioCtx.currentTime + 0.3);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 2.9);
-    }, idx * 140);
-  });
-}
-
-function stopAudioEngine() {
-  if (rainNode) { try { rainNode.stop(); } catch(e) {} rainNode = null; }
-  if (lofiInterval) { clearInterval(lofiInterval); lofiInterval = null; }
+function stopAudio() {
+  if (noiseNode) { try { noiseNode.stop(); } catch(e) {} noiseNode = null; }
+  if (musicInt) { clearInterval(musicInt); musicInt = null; }
 }
 
 function playPop(freq = 600) {
-  if (!lofiOn || !audioCtx) return;
-  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-  osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+  if (soundMode === 0 || !audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  g.gain.setValueAtTime(0.06, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.45);
 }
