@@ -10,43 +10,36 @@
       overflow: hidden; height: 100vh; color: #f1f5f9;
       background: radial-gradient(ellipse at bottom, #162032 0%, #07090e 100%);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      display: flex; justify-content: center; align-items: center;
-      transition: background 1.5s ease;
+      display: flex; justify-content: center; align-items: center; transition: background 1.5s;
     }
     canvas { position: fixed; inset: 0; z-index: 1; cursor: crosshair; touch-action: none; }
-    .hud {
-      position: fixed; top: 16px; left: 16px; right: 16px; z-index: 20;
-      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-    }
+    .hud { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
-      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14); padding: 8px 14px;
-      border-radius: 20px; font-size: 13px; color: #e2e8f0; cursor: pointer;
-      transition: 0.2s; display: flex; align-items: center; gap: 6px;
+      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15); padding: 8px 14px;
+      border-radius: 20px; font-size: 13px; color: #e2e8f0; cursor: pointer; transition: 0.2s;
     }
-    .pill:hover, .pill.active { background: rgba(255, 255, 255, 0.2); border-color: rgba(255,255,255,0.4); }
+    .pill:hover, .pill.active { background: rgba(255, 255, 255, 0.22); border-color: rgba(255,255,255,0.45); }
     .moon {
-      position: fixed; top: 10%; right: 10%; width: 68px; height: 68px;
-      border-radius: 50%; box-shadow: -13px 13px 0 0 #fef9c3;
-      filter: drop-shadow(0 0 22px rgba(254, 249, 195, 0.45));
+      position: fixed; top: 10%; right: 10%; width: 68px; height: 68px; border-radius: 50%;
+      box-shadow: -13px 13px 0 0 #fef9c3; filter: drop-shadow(0 0 22px rgba(254, 249, 195, 0.45));
       z-index: 2; pointer-events: none; animation: float 8s ease-in-out infinite;
     }
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     .card {
       position: relative; z-index: 10; width: 90%; max-width: 430px;
-      background: rgba(15, 20, 34, 0.78); backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 24px;
-      padding: 26px 22px; text-align: center;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
+      background: rgba(15, 20, 34, 0.8); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 24px;
+      padding: 26px 22px; text-align: center; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
       transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .card.hidden { opacity: 0; transform: translateY(25px) scale(0.95); pointer-events: none; }
-    h1 { font-size: 21px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.3px; }
+    h1 { font-size: 21px; font-weight: 600; margin-bottom: 6px; }
     p.sub { font-size: 13.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px; }
     .moods { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
     .m-btn {
       padding: 6px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 12.5px; cursor: pointer; transition: 0.2s;
+      background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 12.5px; cursor: pointer;
     }
     .m-btn.active, .m-btn:hover { background: rgba(255,255,255,0.2); color: #fff; border-color: #fff; }
     textarea {
@@ -59,34 +52,24 @@
       margin-top: 16px; padding: 12px 28px; border: none; border-radius: 24px;
       background: linear-gradient(135deg, #ddd6fe 0%, #bae6fd 100%);
       color: #0f172a; font-size: 14.5px; font-weight: 600; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(186, 230, 253, 0.25); transition: 0.25s;
     }
-    .btn-send:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(186, 230, 253, 0.45); }
     #fly {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 9; font-style: italic; font-size: 18px; color: #fef08a;
-      text-shadow: 0 0 18px rgba(254, 240, 138, 0.8); pointer-events: none; opacity: 0;
+      z-index: 9; font-style: italic; font-size: 18px; color: #fef08a; pointer-events: none; opacity: 0;
     }
     .anim { animation: flyUp 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes flyUp {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -44vh) scale(0.05); filter: blur(4px); }
-    }
+    @keyframes flyUp { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -44vh) scale(0.05); } }
     .msg {
       position: fixed; z-index: 12; width: 88%; max-width: 460px; text-align: center;
       opacity: 0; transform: translateY(15px); pointer-events: none; transition: 0.8s;
     }
     .msg.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .quote { font-size: 19px; line-height: 1.6; color: #fefce8; text-shadow: 0 0 20px rgba(254,252,232,0.4); margin-bottom: 20px; }
+    .quote { font-size: 19px; line-height: 1.6; color: #fefce8; margin-bottom: 20px; }
     .actions { display: flex; gap: 10px; justify-content: center; }
-    .btn-sub {
-      padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,0.12);
-      color: #fff; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; font-size: 13.5px;
-    }
-    .btn-sub:hover { background: rgba(255,255,255,0.22); }
+    .btn-sub { padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; }
     #toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      z-index: 25; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(253, 230, 138, 0.5);
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 25;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(253, 230, 138, 0.5);
       padding: 10px 20px; border-radius: 18px; font-size: 13.5px; color: #fef08a;
       max-width: 88%; text-align: center; opacity: 0; pointer-events: none; transition: 0.35s;
     }
@@ -103,7 +86,6 @@
   </div>
   <div class="moon"></div>
   <canvas id="sky"></canvas>
-
   <div class="card" id="card">
     <h1>Góc Đêm 🌙</h1>
     <p class="sub">Thả một dòng suy nghĩ lên trời, hoặc vuốt tay lên màn hình để vẽ dải ngân hà.</p>
@@ -117,7 +99,6 @@
     <textarea id="inp" placeholder="Hôm nay có chuyện gì kể nghe xem..."></textarea>
     <button class="btn-send" onclick="send()">Thả lên trời ✨</button>
   </div>
-
   <div id="fly"></div>
   <div class="msg" id="msg">
     <div class="quote" id="q"></div>
@@ -127,7 +108,7 @@
     </div>
   </div>
   <div id="toast"></div>
-
+  <script src="audio.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
