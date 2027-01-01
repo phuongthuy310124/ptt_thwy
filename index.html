@@ -5,87 +5,133 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Góc Đêm 🌙</title>
   <style>
+    @import url('https://googleapis.com');
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
-      overflow: hidden; height: 100vh; color: #f1f5f9;
-      background: radial-gradient(ellipse at bottom, #162032 0%, #07090e 100%);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      display: flex; justify-content: center; align-items: center; transition: background 1.5s;
+      overflow: hidden; height: 100vh; color: #f8fafc;
+      background: radial-gradient(circle at 75% 20%, #1e293b 0%, #0f172a 45%, #05070c 100%);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      display: flex; justify-content: center; align-items: center; transition: background 1.5s ease;
     }
     canvas { position: fixed; inset: 0; z-index: 1; cursor: crosshair; touch-action: none; }
-    .hud { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15); padding: 8px 14px;
-      border-radius: 20px; font-size: 13px; color: #e2e8f0; cursor: pointer; transition: 0.2s;
+    
+    /* Tinh vân mờ tạo chiều sâu bầu trời */
+    .nebula {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.12), transparent 50%),
+                  radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.08), transparent 45%);
     }
-    .pill:hover, .pill.active { background: rgba(255, 255, 255, 0.22); border-color: rgba(255,255,255,0.45); }
+
+    /* Thanh công cụ kính mờ tinh tế */
+    .hud {
+      position: fixed; top: 18px; left: 18px; right: 18px; z-index: 20;
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12); padding: 9px 16px;
+      border-radius: 30px; font-size: 13px; font-weight: 500; color: #cbd5e1;
+      cursor: pointer; transition: all 0.25s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.15); color: #fff; transform: translateY(-1px); }
+    .pill.active {
+      background: rgba(253, 224, 71, 0.18); border-color: rgba(253, 224, 71, 0.6);
+      color: #fef08a; box-shadow: 0 0 15px rgba(253, 224, 71, 0.25);
+    }
+
+    /* Trăng non tỏa hào quang */
     .moon {
-      position: fixed; top: 10%; right: 10%; width: 68px; height: 68px; border-radius: 50%;
-      box-shadow: -13px 13px 0 0 #fef9c3; filter: drop-shadow(0 0 22px rgba(254, 249, 195, 0.45));
+      position: fixed; top: 9%; right: 10%; width: 72px; height: 72px; border-radius: 50%;
+      box-shadow: -14px 14px 0 0 #fef9c3;
+      filter: drop-shadow(0 0 30px rgba(254, 249, 195, 0.6));
       z-index: 2; pointer-events: none; animation: float 8s ease-in-out infinite;
     }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+
+    /* Khung nhập tâm sự sang trọng */
     .card {
-      position: relative; z-index: 10; width: 90%; max-width: 430px;
-      background: rgba(15, 20, 34, 0.8); backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 24px;
-      padding: 26px 22px; text-align: center; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
-      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative; z-index: 10; width: 90%; max-width: 440px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.8));
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 28px;
+      padding: 30px 26px; text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255,255,255,0.15);
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .card.hidden { opacity: 0; transform: translateY(25px) scale(0.95); pointer-events: none; }
-    h1 { font-size: 21px; font-weight: 600; margin-bottom: 6px; }
-    p.sub { font-size: 13.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px; }
-    .moods { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card.hidden { opacity: 0; transform: translateY(30px) scale(0.94); pointer-events: none; }
+    h1 { font-family: 'Lora', serif; font-size: 24px; font-weight: 500; margin-bottom: 8px; color: #f8fafc; }
+    p.sub { font-size: 13.5px; color: #94a3b8; line-height: 1.55; margin-bottom: 18px; }
+    
+    .moods { display: flex; justify-content: center; gap: 7px; margin-bottom: 16px; flex-wrap: wrap; }
     .m-btn {
-      padding: 6px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 12.5px; cursor: pointer;
+      padding: 7px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04); color: #94a3b8; font-size: 12.5px; cursor: pointer; transition: 0.2s;
     }
-    .m-btn.active, .m-btn:hover { background: rgba(255,255,255,0.2); color: #fff; border-color: #fff; }
+    .m-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .m-btn.active { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.5); font-weight: 500; }
+
     textarea {
-      width: 100%; height: 92px; background: rgba(7, 10, 18, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px;
-      padding: 14px; color: #f8fafc; font-size: 14.5px; resize: none; outline: none; font-family: inherit;
+      width: 100%; height: 100px; background: rgba(5, 8, 15, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px;
+      padding: 15px; color: #f8fafc; font-size: 14.5px; resize: none; outline: none;
+      font-family: inherit; transition: 0.3s; line-height: 1.5;
     }
-    textarea:focus { border-color: #fde68a; }
+    textarea:focus { border-color: rgba(253, 224, 71, 0.5); box-shadow: 0 0 20px rgba(253, 224, 71, 0.1); }
+    
     .btn-send {
-      margin-top: 16px; padding: 12px 28px; border: none; border-radius: 24px;
-      background: linear-gradient(135deg, #ddd6fe 0%, #bae6fd 100%);
+      margin-top: 18px; padding: 13px 32px; border: none; border-radius: 30px;
+      background: linear-gradient(135deg, #fef08a 0%, #bae6fd 100%);
       color: #0f172a; font-size: 14.5px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 25px rgba(254, 240, 138, 0.25); transition: all 0.25s ease;
     }
+    .btn-send:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(254, 240, 138, 0.45); }
+
     #fly {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 9; font-style: italic; font-size: 18px; color: #fef08a; pointer-events: none; opacity: 0;
+      z-index: 9; font-family: 'Lora', serif; font-style: italic; font-size: 20px;
+      color: #fef08a; text-shadow: 0 0 20px rgba(254, 240, 138, 0.85); pointer-events: none; opacity: 0;
     }
     .anim { animation: flyUp 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes flyUp { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -44vh) scale(0.05); } }
+    @keyframes flyUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44vh) scale(0.05); filter: blur(4px); }
+    }
+
     .msg {
-      position: fixed; z-index: 12; width: 88%; max-width: 460px; text-align: center;
+      position: fixed; z-index: 12; width: 88%; max-width: 480px; text-align: center;
       opacity: 0; transform: translateY(15px); pointer-events: none; transition: 0.8s;
     }
     .msg.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .quote { font-size: 19px; line-height: 1.6; color: #fefce8; margin-bottom: 20px; }
-    .actions { display: flex; gap: 10px; justify-content: center; }
-    .btn-sub { padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; }
+    .quote { font-family: 'Lora', serif; font-size: 20px; line-height: 1.65; color: #fefce8; text-shadow: 0 0 25px rgba(254,252,232,0.45); margin-bottom: 22px; }
+    .actions { display: flex; gap: 12px; justify-content: center; }
+    .btn-sub {
+      padding: 10px 22px; border-radius: 25px; background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px); color: #fff; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; font-size: 13.5px; transition: 0.2s;
+    }
+    .btn-sub:hover { background: rgba(255,255,255,0.22); }
+
     #toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 25;
-      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(253, 230, 138, 0.5);
-      padding: 10px 20px; border-radius: 18px; font-size: 13.5px; color: #fef08a;
-      max-width: 88%; text-align: center; opacity: 0; pointer-events: none; transition: 0.35s;
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 25;
+      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
+      border: 1px solid rgba(253, 224, 71, 0.45); padding: 11px 22px; border-radius: 24px;
+      font-size: 13.5px; color: #fef08a; max-width: 88%; text-align: center;
+      opacity: 0; pointer-events: none; transition: 0.35s; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
+  <div class="nebula"></div>
   <div class="hud">
     <div class="pill" onclick="toggleWrite()" id="writeBtn">✍️ Viết tâm sự</div>
     <div class="pill" onclick="toggleLofi()" id="sndBtn">🎧 Lofi & Mưa: Tắt</div>
     <div class="pill" onclick="startCatchGame()" id="gameBtn">🌠 Hứng sao băng</div>
     <div class="pill" onclick="connectStars()" id="constBtn">✨ Nối chòm sao</div>
-    <div class="pill" id="starCount">⭐ 0 sao</div>
+    <div class="pill" onclick="clearSavedStars()" id="starCount" title="Bấm để xóa sao cũ">⭐ 0 sao</div>
   </div>
   <div class="moon"></div>
   <canvas id="sky"></canvas>
+
   <div class="card" id="card">
     <h1>Góc Đêm 🌙</h1>
     <p class="sub">Thả một dòng suy nghĩ lên trời, hoặc vuốt tay lên màn hình để vẽ dải ngân hà.</p>
@@ -99,15 +145,17 @@
     <textarea id="inp" placeholder="Hôm nay có chuyện gì kể nghe xem..."></textarea>
     <button class="btn-send" onclick="send()">Thả lên trời ✨</button>
   </div>
+
   <div id="fly"></div>
   <div class="msg" id="msg">
     <div class="quote" id="q"></div>
     <div class="actions">
       <button class="btn-sub" onclick="toggleWrite(true)">✍️ Viết tiếp</button>
-      <button class="btn-sub" onclick="closeMsg()">🌌 Đóng lời nhắn</button>
+      <button class="btn-sub" onclick="closeMsg()">🌌 Ngắm trời sao</button>
     </div>
   </div>
   <div id="toast"></div>
+
   <script src="audio.js"></script>
   <script src="app.js"></script>
 </body>
