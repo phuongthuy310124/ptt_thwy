@@ -1,7 +1,7 @@
 const c = document.getElementById('sky'), ctx = c.getContext('2d');
 let w, h, stars = [], shoots = [], parts = [], ripples = [];
 let savedStars = JSON.parse(localStorage.getItem('gocdem_stars') || '[]');
-let dust = Number(localStorage.getItem('gocdem_dust') ?? 20);
+let dust = localStorage.getItem('gocdem_dust') !== null ? Number(localStorage.getItem('gocdem_dust')) : 20;
 let owned = JSON.parse(localStorage.getItem('gocdem_owned') || '["bg_default"]');
 let activeBrush = localStorage.getItem('gocdem_brush') || 'default';
 let currentMood = 'auto', showLines = false, isDrawing = false;
