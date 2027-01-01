@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Góc Đêm 🌙 — Vũ Trụ Chill & Arcade</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="nebula"></div>
@@ -14,13 +14,11 @@
     <div class="pill" onclick="openPanel('shop')">🛒 Cửa hàng</div>
     <div class="pill" onclick="toggleLofi()" id="sndBtn">🎧 Lofi & Mưa: Tắt</div>
     <div class="pill" onclick="connectStars()" id="constBtn">✨ Nối sao</div>
-    <div class="pill gold" id="dustCount">✨ 0 Bụi sao</div>
+    <div class="pill gold" id="dustCount">✨ 20 Bụi sao</div>
   </div>
-
-  <div class="moon" id="moonEl"></div>
+  <div class="moon"></div>
   <canvas id="sky"></canvas>
 
-  <!-- 1. Khung Tâm Sự -->
   <div class="card" id="card">
     <h1>Góc Đêm 🌙</h1>
     <p class="sub">Thả suy nghĩ lên trời (tâm sự thật hay troll lầy lội đều được nhận diện hết) để nhận <b>+15 Bụi sao</b>.</p>
@@ -35,34 +33,23 @@
     <button class="btn-send" onclick="send()">Thả lên trời ✨</button>
   </div>
 
-  <!-- 2. Gian Trò Chơi 4 Món -->
   <div class="card hidden" id="arcade">
     <h1>Gian Trò Chơi Đêm 🎮</h1>
     <p class="sub">Chơi game để kiếm <b>Bụi sao</b> mở khóa giao diện mới trong Cửa hàng!</p>
-    <div class="g-item" onclick="startCatchGame()">
-      <div><b>🌠 Hứng Sao Băng (30s)</b><br><small>Sao vàng +1, Sao xanh +3, né Bom đỏ -2</small></div><span>▶</span>
-    </div>
-    <div class="g-item" onclick="openPanel('memoryBox'); startMemoryGame()">
-      <div><b>🧠 Ghi Nhớ Chòm Sao</b><br><small>Nhìn thứ tự sao sáng và bấm lặp lại theo cấp độ</small></div><span>▶</span>
-    </div>
-    <div class="g-item" onclick="openPanel('reflexBox'); resetReflex()">
-      <div><b>⚡ Đo Phản Xạ Ánh Sao</b><br><small>Kỷ lục nhanh nhất: <b id="bestReflex">Chưa có</b></small></div><span>▶</span>
-    </div>
-    <div class="g-item" onclick="rollFortune()">
-      <div><b>🔮 Gieo Quẻ Nhân Phẩm</b><br><small>Bốc thẻ bài định mệnh cho ngày mai (+5 Bụi sao)</small></div><span>▶</span>
-    </div>
+    <div class="g-item" onclick="startCatchGame()"><div><b>🌠 Hứng Sao Băng (30s)</b><br><small>Sao vàng +1, Sao xanh +3, né Bom đỏ -2</small></div><span>▶</span></div>
+    <div class="g-item" onclick="openPanel('memoryBox'); startMemoryGame()"><div><b>🧠 Ghi Nhớ Chòm Sao</b><br><small>Nhìn thứ tự sao sáng và bấm lặp lại theo cấp độ</small></div><span>▶</span></div>
+    <div class="g-item" onclick="openPanel('reflexBox'); resetReflex()"><div><b>⚡ Đo Phản Xạ Ánh Sao</b><br><small>Kỷ lục nhanh nhất: <b id="bestReflex">Chưa có</b></small></div><span>▶</span></div>
+    <div class="g-item" onclick="rollFortune()"><div><b>🔮 Gieo Quẻ Nhân Phẩm</b><br><small>Bốc thẻ bài định mệnh cho ngày mai (+5 Bụi sao)</small></div><span>▶</span></div>
     <button class="btn-sub" onclick="closeAllPanels()">🌌 Đóng lại ngắm trời</button>
   </div>
 
-  <!-- 3. Cửa Hàng Nâng Cấp -->
   <div class="card hidden" id="shop">
     <h1>Cửa Hàng Vũ Trụ 🛒</h1>
     <p class="sub">Dùng Bụi sao kiếm được để đổi không gian & hiệu ứng vẽ chuột:</p>
-    <div id="shopList" class="shop-grid"></div>
+    <div id="shopList"></div>
     <button class="btn-sub" onclick="closeAllPanels()">🌌 Quay lại bầu trời</button>
   </div>
 
-  <!-- 4. Game Phản Xạ -->
   <div class="card hidden" id="reflexBox">
     <h1>Phản Xạ Ánh Sao ⚡</h1>
     <p class="sub" id="reflexStatus">Bấm vòng tròn bên dưới, đợi chuyển XANH LÁ thì bấm ngay!</p>
@@ -70,7 +57,6 @@
     <button class="btn-sub" onclick="openPanel('arcade')">⬅ Quay lại Gian trò chơi</button>
   </div>
 
-  <!-- 5. Game Ghi Nhớ Chòm Sao -->
   <div class="card hidden" id="memoryBox">
     <h1>Ghi Nhớ Chòm Sao 🧠</h1>
     <p class="sub" id="memStatus">Quan sát kỹ các ngôi sao sáng lên theo thứ tự rồi bấm lại!</p>
@@ -87,9 +73,9 @@
   </div>
   <div id="toast"></div>
 
-  <script src="audio.js"></script>
-  <script src="data.js"></script>
-  <script src="games.js"></script>
-  <script src="app.js"></script>
+  <script src="audio.js?v=5"></script>
+  <script src="data.js?v=5"></script>
+  <script src="games.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
