@@ -2,7 +2,7 @@ const c = document.getElementById('sky'), ctx = c.getContext('2d');
 let w, h, stars = [], shoots = [], parts = [], ripples = [], savedStars = JSON.parse(localStorage.getItem('gocdem_stars') || '[]');
 let dust = localStorage.getItem('gocdem_dust') !== null ? Number(localStorage.getItem('gocdem_dust')) : 20;
 let owned = JSON.parse(localStorage.getItem('gocdem_owned') || '["bg_default"]');
-let activeBrush = localStorage.getItem('gocdem_brush') || 'default', currentShape = 'heart', showLines = true, isDrawing = false;
+let activeBrush = localStorage.getItem('gocdem_brush') || 'default', currentShape = 'heart', currentMood = 'auto', showLines = true, isDrawing = false;
 
 function resize() { w = c.width = innerWidth; h = c.height = innerHeight; }
 onresize = resize; resize();
@@ -46,11 +46,13 @@ function renderShop() {
 
 function openPanel(id) { closeAllPanels(); if (id === 'shop') renderShop(); document.getElementById(id).classList.remove('hidden'); }
 function closeAllPanels() { ['card', 'arcade', 'shop', 'reflexBox', 'memoryBox', 'catchSetup', 'archerBox'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('msg').classList.remove('show'); }
-function setShape(s, el) { currentShape = s; document.querySelectorAll('.moods .m-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+function setShape(s, el) { currentShape = s; document.querySelectorAll('#shapeList .m-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+function setMood(m, el) { currentMood = m; document.querySelectorAll('#moodList .m-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
 function detectMood(txt) {
+  if (currentMood !== 'auto') return currentMood;
   const t = txt.toLowerCase().trim();
   if (/^(hello|hi|hey|alo|xin chào|chào|test|oke|ok|yo)\b/.test(t)) return 'greet';
-  if (/(ha){2,}|(he){2,}|(hi){2,}|(ka){2,}|k{3,}|vui|hạnh phúc|tuyệt|đỉnh|thích|cười|thành công|đã quá|sướng|hài/.test(t)) return 'happy';
+  if (/(ha){2,}|(he){2,}|(hi){2,}|(ka){2,}|k{3,}|vui|hạnh phúc|tuyệt|đỉnh|thích|cười|thành công|đã quá|sướng|hài|giỏi|đẹp|xịn|hay quá|xuất sắc|10 điểm|mười điểm|pro|vip|ngon/.test(t)) return 'happy';
   if (/ỉa|cứt|đái|vcl|vl|cc|đm|đéo|ngu|xàm|troll|lầy|bựa|skibidi|sigma/.test(t)) return 'troll';
   if (/học|thi|điểm|bài tập|kiểm tra|cô giáo|thầy|lớp|mệt|áp lực|chán/.test(t)) return 'school';
   if (/crush|yêu|nhớ|người ấy|tỏ tình|thất tình/.test(t)) return 'love';
