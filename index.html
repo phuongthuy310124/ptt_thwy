@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Góc Đêm 🌙 — Vũ Trụ Chill & Arcade</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="nebula"></div>
@@ -12,8 +12,9 @@
     <div class="pill" onclick="openPanel('card')">✍️ Tâm sự</div>
     <div class="pill" onclick="openPanel('arcade')" id="arcadeBtn">🎮 Gian trò chơi</div>
     <div class="pill" onclick="openPanel('shop')">🛒 Cửa hàng</div>
-    <div class="pill" onclick="toggleLofi()" id="sndBtn">🎧 Lofi & Mưa: Tắt</div>
+    <div class="pill" onclick="toggleLofi()" id="sndBtn">🔇 Nhạc: Tắt</div>
     <div class="pill" onclick="connectStars()" id="constBtn">✨ Nối sao</div>
+    <div class="pill" onclick="clearSavedStars()" title="Xếp lại hình mới">🗑️ Dọn sao</div>
     <div class="pill gold" id="dustCount">✨ 20 Bụi sao</div>
   </div>
   <div class="moon"></div>
@@ -21,13 +22,13 @@
 
   <div class="card" id="card">
     <h1>Góc Đêm 🌙</h1>
-    <p class="sub">Thả suy nghĩ lên trời (tâm sự thật hay troll lầy lội đều được nhận diện hết) để nhận <b>+15 Bụi sao</b>.</p>
+    <p class="sub">Chọn hình dáng chòm sao cố định trước khi thả lên trời (+15 Bụi sao):</p>
     <div class="moods">
-      <button class="m-btn active" onclick="setMood('auto', this)">Tự nhận diện</button>
-      <button class="m-btn" onclick="setMood('happy', this)">Vui</button>
-      <button class="m-btn" onclick="setMood('sad', this)">Buồn / Áp lực</button>
-      <button class="m-btn" onclick="setMood('love', this)">Crush / Tình cảm</button>
-      <button class="m-btn" onclick="setMood('troll', this)">Lầy lội</button>
+      <button class="m-btn active" onclick="setShape('heart', this)">❤️ Trái Tim</button>
+      <button class="m-btn" onclick="setShape('star', this)">⭐ Ngôi Sao</button>
+      <button class="m-btn" onclick="setShape('crown', this)">👑 Vương Miện</button>
+      <button class="m-btn" onclick="setShape('dipper', this)">🌌 Bắc Đẩu</button>
+      <button class="m-btn" onclick="setShape('random', this)">🎲 Ngẫu nhiên</button>
     </div>
     <textarea id="inp" placeholder="Kể gì đi, vũ trụ đang nghe..."></textarea>
     <button class="btn-send" onclick="send()">Thả lên trời ✨</button>
@@ -35,47 +36,64 @@
 
   <div class="card hidden" id="arcade">
     <h1>Gian Trò Chơi Đêm 🎮</h1>
-    <p class="sub">Chơi game để kiếm <b>Bụi sao</b> mở khóa giao diện mới trong Cửa hàng!</p>
-    <div class="g-item" onclick="startCatchGame()"><div><b>🌠 Hứng Sao Băng (30s)</b><br><small>Sao vàng +1, Sao xanh +3, né Bom đỏ -2</small></div><span>▶</span></div>
+    <p class="sub">Chơi game kiếm <b>Bụi sao</b> mua vé trình diễn pháo hoa & sao băng!</p>
+    <div class="g-item" onclick="openPanel('catchSetup')"><div><b>🌠 Hứng Sao Băng (30s)</b><br><small>Chọn vợt cá, xô rác, cái bát... để hứng đủ loại sao!</small></div><span>▶</span></div>
+    <div class="g-item" onclick="startDodgeGame()"><div><b>🛸 Né Bão Thiên Thạch (20s)</b><br><small>Lái phi thuyền né thiên thạch đang lao tới</small></div><span>▶</span></div>
+    <div class="g-item" onclick="openPanel('archerBox'); initArcher()"><div><b>🎯 Bắn Cung Chòm Sao</b><br><small>Bấm giữ chuột để ngắm bắn trúng bia sáng trên trời</small></div><span>▶</span></div>
     <div class="g-item" onclick="openPanel('memoryBox'); startMemoryGame()"><div><b>🧠 Ghi Nhớ Chòm Sao</b><br><small>Nhìn thứ tự sao sáng và bấm lặp lại theo cấp độ</small></div><span>▶</span></div>
     <div class="g-item" onclick="openPanel('reflexBox'); resetReflex()"><div><b>⚡ Đo Phản Xạ Ánh Sao</b><br><small>Kỷ lục nhanh nhất: <b id="bestReflex">Chưa có</b></small></div><span>▶</span></div>
-    <div class="g-item" onclick="rollFortune()"><div><b>🔮 Gieo Quẻ Nhân Phẩm</b><br><small>Bốc thẻ bài định mệnh cho ngày mai (+5 Bụi sao)</small></div><span>▶</span></div>
+    <div class="g-item" onclick="rollFortune()"><div><b>🔮 Gieo Quẻ Nhân Phẩm</b><br><small>Bốc thẻ bài định mệnh (+5 Bụi sao)</small></div><span>▶</span></div>
     <button class="btn-sub" onclick="closeAllPanels()">🌌 Đóng lại ngắm trời</button>
+  </div>
+
+  <div class="card hidden" id="catchSetup">
+    <h1>Chọn Đồ Hứng Sao 🌠</h1>
+    <p class="sub">Chọn dụng cụ bạn muốn cầm để đi hứng sao băng:</p>
+    <div class="moods" id="catcherList">
+      <button class="m-btn active" onclick="setCatcher('🥅', this)">🥅 Vợt cá</button>
+      <button class="m-btn" onclick="setCatcher('🗑️', this)">🗑️ Xô rác</button>
+      <button class="m-btn" onclick="setCatcher('🥣', this)">🥣 Cái bát</button>
+      <button class="m-btn" onclick="setCatcher('🧺', this)">🧺 Cái rổ</button>
+      <button class="m-btn" onclick="setCatcher('🤲', this)">🤲 Bàn tay</button>
+      <button class="m-btn" onclick="setCatcher('💖', this)">💖 Trái tim</button>
+      <button class="m-btn" onclick="setCatcher('📦', this)">📦 Thùng hàng</button>
+    </div>
+    <p class="sub" style="font-size:12px">⭐ Vàng (+1) | 💠 Xanh (+3) | 🌈 Cầu vồng (+5) | 🌙 Trăng (+2) | ☄️ Bom đỏ (-2)</p>
+    <button class="btn-send" onclick="startCatchGame()">Bắt đầu chơi ▶</button>
+  </div>
+
+  <div class="card hidden" id="archerBox">
+    <h1>Bắn Cung Chòm Sao 🎯</h1>
+    <p class="sub" id="archerStatus">Bấm vào nút BẮN MŨI TÊN khi tâm ngắm đi qua ngôi sao mục tiêu!</p>
+    <button class="btn-send" onclick="shootArrow()">🏹 BẮN MŨI TÊN</button><br><br>
+    <button class="btn-sub" onclick="stopArcher(); openPanel('arcade')">⬅ Quay lại</button>
   </div>
 
   <div class="card hidden" id="shop">
     <h1>Cửa Hàng Vũ Trụ 🛒</h1>
-    <p class="sub">Dùng Bụi sao kiếm được để đổi không gian & hiệu ứng vẽ chuột:</p>
+    <p class="sub">Mua không gian mới, bút vẽ hoặc <b>Vé Trình Diễn Ngôi Sao</b>:</p>
     <div id="shopList"></div>
     <button class="btn-sub" onclick="closeAllPanels()">🌌 Quay lại bầu trời</button>
   </div>
 
   <div class="card hidden" id="reflexBox">
     <h1>Phản Xạ Ánh Sao ⚡</h1>
-    <p class="sub" id="reflexStatus">Bấm vòng tròn bên dưới, đợi chuyển XANH LÁ thì bấm ngay!</p>
+    <p class="sub" id="reflexStatus">Bấm vòng tròn, đợi chuyển XANH LÁ thì bấm ngay!</p>
     <div id="reflexCircle" onclick="handleReflexClick()">BẮT ĐẦU</div>
-    <button class="btn-sub" onclick="openPanel('arcade')">⬅ Quay lại Gian trò chơi</button>
+    <button class="btn-sub" onclick="openPanel('arcade')">⬅ Quay lại</button>
   </div>
 
   <div class="card hidden" id="memoryBox">
     <h1>Ghi Nhớ Chòm Sao 🧠</h1>
-    <p class="sub" id="memStatus">Quan sát kỹ các ngôi sao sáng lên theo thứ tự rồi bấm lại!</p>
+    <p class="sub" id="memStatus">Quan sát thứ tự sao sáng rồi bấm lại!</p>
     <div class="mem-grid" id="memGrid"></div>
-    <button class="btn-sub" onclick="openPanel('arcade')">⬅ Quay lại Gian trò chơi</button>
+    <button class="btn-sub" onclick="openPanel('arcade')">⬅ Quay lại</button>
   </div>
 
   <div id="fly"></div>
-  <div class="msg" id="msg">
-    <div class="quote" id="q"></div>
-    <button class="btn-sub" onclick="openPanel('card')">✍️ Viết tiếp</button>
-    <button class="btn-sub" onclick="openPanel('arcade')">🎮 Chơi mini-game</button>
-    <button class="btn-sub" onclick="closeAllPanels()">🌌 Ngắm trời</button>
-  </div>
+  <div class="msg" id="msg"><div class="quote" id="q"></div><button class="btn-sub" onclick="openPanel('card')">✍️ Viết tiếp</button><button class="btn-sub" onclick="openPanel('arcade')">🎮 Chơi mini-game</button><button class="btn-sub" onclick="closeAllPanels()">🌌 Ngắm trời</button></div>
   <div id="toast"></div>
 
-  <script src="audio.js?v=5"></script>
-  <script src="data.js?v=5"></script>
-  <script src="games.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="audio.js?v=6"></script><script src="data.js?v=6"></script><script src="games.js?v=6"></script><script src="app.js?v=6"></script>
 </body>
 </html>
