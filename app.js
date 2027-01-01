@@ -46,14 +46,15 @@ function renderShop() {
 
 function openPanel(id) { closeAllPanels(); if (id === 'shop') renderShop(); document.getElementById(id).classList.remove('hidden'); }
 function closeAllPanels() { ['card', 'arcade', 'shop', 'reflexBox', 'memoryBox', 'catchSetup', 'archerBox'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('msg').classList.remove('show'); }
-function setShape(s, el) { currentShape = s; document.querySelectorAll('#card .m-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+function setShape(s, el) { currentShape = s; document.querySelectorAll('.moods .m-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
 function detectMood(txt) {
-  const t = txt.toLowerCase();
-  if (txt.length < 3 || !/[aeiouyăâêôơưáàảãạ]/.test(t)) return 'gibberish';
-  if (/ỉa|cứt|đái|vcl|vl|cc|đm|ngu|xàm|haha|hehe|troll|lầy|bựa|skibidi|sigma/.test(t)) return 'troll';
-  if (/học|thi|điểm|bài tập|kiểm tra|cô giáo|thầy|lớp|mệt/.test(t)) return 'school';
-  if (/crush|thích|yêu|nhớ|người ấy|tỏ tình|thất tình/.test(t)) return 'love';
-  if (/vui|hạnh phúc|tuyệt|đỉnh|cười|thành công|đã quá/.test(t)) return 'happy';
+  const t = txt.toLowerCase().trim();
+  if (/^(hello|hi|hey|alo|xin chào|chào|test|oke|ok|yo)\b/.test(t)) return 'greet';
+  if (/(ha){2,}|(he){2,}|(hi){2,}|(ka){2,}|k{3,}|vui|hạnh phúc|tuyệt|đỉnh|thích|cười|thành công|đã quá|sướng|hài/.test(t)) return 'happy';
+  if (/ỉa|cứt|đái|vcl|vl|cc|đm|đéo|ngu|xàm|troll|lầy|bựa|skibidi|sigma/.test(t)) return 'troll';
+  if (/học|thi|điểm|bài tập|kiểm tra|cô giáo|thầy|lớp|mệt|áp lực|chán/.test(t)) return 'school';
+  if (/crush|yêu|nhớ|người ấy|tỏ tình|thất tình/.test(t)) return 'love';
+  if (t.length < 2 || !/[aeiouyăâêôơưáàảãạ]/.test(t)) return 'gibberish';
   return 'sad';
 }
 
@@ -115,7 +116,7 @@ loop();
 function send() {
   const txt = document.getElementById('inp').value.trim();
   if (!txt) return document.getElementById('inp').focus();
-  const mood = detectMood(txt), colors = { happy: '#fde047', sad: '#7dd3fc', school: '#a78bfa', love: '#f472b6', troll: '#fb923c', gibberish: '#94a3b8' };
+  const mood = detectMood(txt), colors = { greet: '#38bdf8', happy: '#fde047', sad: '#7dd3fc', school: '#a78bfa', love: '#f472b6', troll: '#fb923c', gibberish: '#94a3b8' };
   const pos = getNextStarPos(); closeAllPanels(); playPop(523); addDust(15);
   const f = document.getElementById('fly'); f.innerText = txt; f.style.color = colors[mood]; f.classList.remove('anim'); void f.offsetWidth; f.classList.add('anim');
   setTimeout(() => { playPop(784); burst(pos.x, pos.y, colors[mood], 45, txt); }, 1500);
