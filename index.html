@@ -3,125 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bầu Trời Đêm Cảm Xúc ✨</title>
+  <title>Góc Đêm 🌙</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
-      overflow: hidden; height: 100vh; color: #fff;
-      background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
-      font-family: 'Segoe UI', Tahoma, sans-serif;
+      overflow: hidden; height: 100vh; color: #f1f5f9;
+      background: radial-gradient(ellipse at bottom, #162032 0%, #07090e 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       display: flex; justify-content: center; align-items: center;
       transition: background 1.5s ease;
     }
-    canvas { position: fixed; inset: 0; z-index: 1; cursor: crosshair; }
+    canvas { position: fixed; inset: 0; z-index: 1; cursor: crosshair; touch-action: none; }
     .hud {
-      position: fixed; top: 18px; left: 20px; z-index: 15;
-      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      position: fixed; top: 16px; left: 16px; right: 16px; z-index: 20;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     }
     .pill {
-      background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px;
-      border-radius: 30px; font-size: 13px; color: #e2e8f0; cursor: pointer; transition: 0.25s;
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14); padding: 8px 14px;
+      border-radius: 20px; font-size: 13px; color: #e2e8f0; cursor: pointer;
+      transition: 0.2s; display: flex; align-items: center; gap: 6px;
     }
-    .pill:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+    .pill:hover, .pill.active { background: rgba(255, 255, 255, 0.2); border-color: rgba(255,255,255,0.4); }
     .moon {
-      position: fixed; top: 8%; right: 10%; width: 75px; height: 75px;
-      border-radius: 50%; box-shadow: -15px 15px 0 0 #fdf6e3;
-      filter: drop-shadow(0 0 25px rgba(253, 246, 227, 0.55));
-      z-index: 2; pointer-events: none; animation: float 7s ease-in-out infinite;
+      position: fixed; top: 10%; right: 10%; width: 68px; height: 68px;
+      border-radius: 50%; box-shadow: -13px 13px 0 0 #fef9c3;
+      filter: drop-shadow(0 0 22px rgba(254, 249, 195, 0.45));
+      z-index: 2; pointer-events: none; animation: float 8s ease-in-out infinite;
     }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     .card {
-      position: relative; z-index: 10; width: 90%; max-width: 450px;
-      background: rgba(18, 24, 38, 0.75); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 24px;
-      padding: 28px 24px; text-align: center;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
-      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative; z-index: 10; width: 90%; max-width: 430px;
+      background: rgba(15, 20, 34, 0.78); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 24px;
+      padding: 26px 22px; text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .card.hidden { opacity: 0; transform: translateY(30px) scale(0.95); pointer-events: none; }
-    h1 { font-size: 22px; margin-bottom: 8px; color: #f8f9fa; }
-    p.sub { font-size: 13.5px; color: #b8c1ec; line-height: 1.5; margin-bottom: 16px; }
-    .moods { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card.hidden { opacity: 0; transform: translateY(25px) scale(0.95); pointer-events: none; }
+    h1 { font-size: 21px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.3px; }
+    p.sub { font-size: 13.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px; }
+    .moods { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
     .m-btn {
-      padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.06); color: #fff; font-size: 13px; cursor: pointer; transition: 0.2s;
+      padding: 6px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 12.5px; cursor: pointer; transition: 0.2s;
     }
-    .m-btn.active, .m-btn:hover { background: rgba(255,255,255,0.25); border-color: #fff; transform: scale(1.05); }
+    .m-btn.active, .m-btn:hover { background: rgba(255,255,255,0.2); color: #fff; border-color: #fff; }
     textarea {
-      width: 100%; height: 95px; background: rgba(10, 14, 26, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px;
-      padding: 14px; color: #fff; font-size: 14.5px; resize: none; outline: none;
+      width: 100%; height: 92px; background: rgba(7, 10, 18, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px;
+      padding: 14px; color: #f8fafc; font-size: 14.5px; resize: none; outline: none; font-family: inherit;
     }
-    textarea:focus { border-color: #ffe6a7; }
+    textarea:focus { border-color: #fde68a; }
     .btn-send {
-      margin-top: 16px; padding: 12px 28px; border: none; border-radius: 50px;
-      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
-      color: #121526; font-size: 15px; font-weight: bold; cursor: pointer;
-      box-shadow: 0 8px 25px rgba(142, 197, 252, 0.35); transition: 0.3s;
+      margin-top: 16px; padding: 12px 28px; border: none; border-radius: 24px;
+      background: linear-gradient(135deg, #ddd6fe 0%, #bae6fd 100%);
+      color: #0f172a; font-size: 14.5px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(186, 230, 253, 0.25); transition: 0.25s;
     }
-    .btn-send:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(142, 197, 252, 0.6); }
+    .btn-send:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(186, 230, 253, 0.45); }
     #fly {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 9; font-style: italic; font-size: 19px; color: #fff3b0;
-      text-shadow: 0 0 20px rgba(255, 243, 176, 0.9); pointer-events: none; opacity: 0;
+      z-index: 9; font-style: italic; font-size: 18px; color: #fef08a;
+      text-shadow: 0 0 18px rgba(254, 240, 138, 0.8); pointer-events: none; opacity: 0;
     }
-    .anim { animation: flyUp 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .anim { animation: flyUp 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
     @keyframes flyUp {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -44vh) scale(0.05); filter: blur(4px); }
     }
     .msg {
-      position: fixed; z-index: 12; width: 88%; max-width: 480px; text-align: center;
-      opacity: 0; transform: translateY(20px); pointer-events: none; transition: 1s;
+      position: fixed; z-index: 12; width: 88%; max-width: 460px; text-align: center;
+      opacity: 0; transform: translateY(15px); pointer-events: none; transition: 0.8s;
     }
     .msg.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .quote { font-size: 20px; line-height: 1.6; color: #fdf6e3; text-shadow: 0 0 25px rgba(253,246,227,0.5); margin-bottom: 20px; }
-    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .quote { font-size: 19px; line-height: 1.6; color: #fefce8; text-shadow: 0 0 20px rgba(254,252,232,0.4); margin-bottom: 20px; }
+    .actions { display: flex; gap: 10px; justify-content: center; }
     .btn-sub {
-      padding: 10px 20px; border-radius: 30px; background: rgba(255,255,255,0.14);
-      color: #fff; border: 1px solid rgba(255,255,255,0.25); cursor: pointer; font-size: 14px;
+      padding: 10px 20px; border-radius: 20px; background: rgba(255,255,255,0.12);
+      color: #fff; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; font-size: 13.5px;
     }
-    .btn-sub:hover { background: rgba(255,255,255,0.25); }
+    .btn-sub:hover { background: rgba(255,255,255,0.22); }
     #toast {
-      position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
-      z-index: 20; background: rgba(15, 23, 42, 0.92); border: 1px solid #ffe6a7;
-      padding: 12px 22px; border-radius: 20px; font-size: 14px; color: #ffe6a7;
-      max-width: 85%; text-align: center; opacity: 0; pointer-events: none; transition: 0.4s;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 25; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(253, 230, 138, 0.5);
+      padding: 10px 20px; border-radius: 18px; font-size: 13.5px; color: #fef08a;
+      max-width: 88%; text-align: center; opacity: 0; pointer-events: none; transition: 0.35s;
     }
     #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="hud">
-    <div class="pill" onclick="toggleSound()" id="sndBtn">🔇 Âm thanh: Tắt</div>
-    <div class="pill" onclick="meteorShower()">☄️ Gọi mưa sao băng</div>
+    <div class="pill" onclick="toggleWrite()" id="writeBtn">✍️ Viết tâm sự</div>
+    <div class="pill" onclick="toggleLofi()" id="sndBtn">🎧 Lofi & Mưa: Tắt</div>
+    <div class="pill" onclick="startCatchGame()" id="gameBtn">🌠 Hứng sao băng</div>
     <div class="pill" onclick="connectStars()" id="constBtn">✨ Nối chòm sao</div>
-    <div class="pill" id="starCount">⭐ Đã lưu: 0 sao</div>
+    <div class="pill" id="starCount">⭐ 0 sao</div>
   </div>
   <div class="moon"></div>
   <canvas id="sky"></canvas>
 
   <div class="card" id="card">
-    <h1>Bầu Trời Đêm Cảm Xúc</h1>
-    <p class="sub">Chạm vào bầu trời để bắn pháo hoa sao, hoặc gửi tâm sự lên đây. Bầu trời sẽ lắng nghe và đáp lại đúng cảm xúc của bạn.</p>
+    <h1>Góc Đêm 🌙</h1>
+    <p class="sub">Thả một dòng suy nghĩ lên trời, hoặc vuốt tay lên màn hình để vẽ dải ngân hà.</p>
     <div class="moods">
-      <button class="m-btn active" onclick="setMood('auto', this)">✨ Tự đoán</button>
-      <button class="m-btn" onclick="setMood('happy', this)">🥳 Vui vẻ</button>
-      <button class="m-btn" onclick="setMood('sad', this)">🌧️ Buồn / Mệt</button>
-      <button class="m-btn" onclick="setMood('angry', this)">🔥 Bực dọc</button>
-      <button class="m-btn" onclick="setMood('wish', this)">🌠 Điều ước</button>
+      <button class="m-btn active" onclick="setMood('auto', this)">Tự nhận diện</button>
+      <button class="m-btn" onclick="setMood('happy', this)">Vui</button>
+      <button class="m-btn" onclick="setMood('sad', this)">Mệt / Buồn</button>
+      <button class="m-btn" onclick="setMood('angry', this)">Bực dọc</button>
+      <button class="m-btn" onclick="setMood('wish', this)">Ước nguyện</button>
     </div>
-    <textarea id="inp" placeholder="Kể cho bầu trời nghe hôm nay của bạn thế nào..."></textarea>
-    <button class="btn-send" onclick="send()">Thả lên bầu trời ✨</button>
+    <textarea id="inp" placeholder="Hôm nay có chuyện gì kể nghe xem..."></textarea>
+    <button class="btn-send" onclick="send()">Thả lên trời ✨</button>
   </div>
 
   <div id="fly"></div>
   <div class="msg" id="msg">
     <div class="quote" id="q"></div>
     <div class="actions">
-      <button class="btn-sub" onclick="again()">✍️ Viết tiếp</button>
-      <button class="btn-sub" onclick="viewSky()">🌌 Ngắm bầu trời sao</button>
+      <button class="btn-sub" onclick="toggleWrite(true)">✍️ Viết tiếp</button>
+      <button class="btn-sub" onclick="closeMsg()">🌌 Đóng lời nhắn</button>
     </div>
   </div>
   <div id="toast"></div>
