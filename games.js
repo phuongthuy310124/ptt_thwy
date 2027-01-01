@@ -10,24 +10,23 @@ function rollFortune() {
 
 function resetReflex() {
   clearTimeout(reflexTimeout); reflexState = 'idle';
-  const circle = document.getElementById('reflexCircle');
-  circle.classList.remove('ready'); circle.innerText = 'BẮT ĐẦU';
-  document.getElementById('reflexStatus').innerText = 'Bấm vòng tròn bên dưới, đợi chuyển XANH LÁ thì bấm ngay!';
+  const cEl = document.getElementById('reflexCircle');
+  cEl.classList.remove('ready'); cEl.innerText = 'BẮT ĐẦU';
+  document.getElementById('reflexStatus').innerText = 'Bấm vòng tròn, đợi chuyển XANH LÁ thì bấm ngay!';
 }
 
 function handleReflexClick() {
-  const circle = document.getElementById('reflexCircle'), status = document.getElementById('reflexStatus');
+  const cEl = document.getElementById('reflexCircle'), st = document.getElementById('reflexStatus');
   if (reflexState === 'idle') {
-    reflexState = 'waiting'; circle.innerText = 'ĐỢI...'; status.innerText = 'Giữ tập trung... Đừng bấm vội!';
-    reflexTimeout = setTimeout(() => { reflexState = 'ready'; reflexStart = performance.now(); circle.classList.add('ready'); circle.innerText = 'BẤM NGAY!'; playPop(880); }, 1500 + Math.random()*2500);
+    reflexState = 'waiting'; cEl.innerText = 'ĐỢI...'; st.innerText = 'Giữ tập trung... Đừng bấm vội!';
+    reflexTimeout = setTimeout(() => { reflexState = 'ready'; reflexStart = performance.now(); cEl.classList.add('ready'); cEl.innerText = 'BẤM NGAY!'; playPop(880); }, 1500 + Math.random()*2000);
   } else if (reflexState === 'waiting') {
-    clearTimeout(reflexTimeout); reflexState = 'idle'; circle.innerText = 'SỚM RỒI!'; status.innerText = 'Bấm trước khi đèn xanh rồi 😅 Bấm lại để thử tiếp.';
+    clearTimeout(reflexTimeout); reflexState = 'idle'; cEl.innerText = 'SỚM RỒI!'; st.innerText = 'Bấm trước đèn xanh rồi 😅 Bấm lại để thử tiếp.';
   } else if (reflexState === 'ready') {
-    const ms = Math.round(performance.now() - reflexStart); reflexState = 'idle'; circle.classList.remove('ready'); circle.innerText = `${ms} ms`;
+    const ms = Math.round(performance.now() - reflexStart); reflexState = 'idle'; cEl.classList.remove('ready'); cEl.innerText = `${ms} ms`;
     let best = localStorage.getItem('gocdem_reflex');
     if (!best || ms < Number(best)) { localStorage.setItem('gocdem_reflex', ms); document.getElementById('bestReflex').innerText = `${ms} ms`; }
-    addDust(10); playPop(1046);
-    status.innerText = `Tốc độ: ${ms} ms (+10 Bụi sao ✨) — Bấm vòng tròn để đua tiếp!`;
+    addDust(10); playPop(1046); st.innerText = `Tốc độ: ${ms} ms (+10 Bụi sao ✨) — Bấm để đua tiếp!`;
   }
 }
 
@@ -37,56 +36,31 @@ function startCatchGame() {
   const btn = document.getElementById('arcadeBtn'); btn.classList.add('active'); btn.innerText = '🌠 Điểm: 0 (30s)';
   showToast('🌠 Hứng Sao vàng (+1), Sao xanh (+3), né Bom đỏ (-2)!');
   let timeLeft = 30;
-  const spawnInt = setInterval(() => {
-    let r = Math.random();
-    let type = r < 0.2 ? { color: '#ef4444', pts: -2, s: 8 } : (r < 0.45 ? { color: '#38bdf8', pts: 3, s: 11 } : { color: '#fde047', pts: 1, s: 8 });
-    shoots.push({ x: Math.random()*w*0.8, y: -10, l: 110, s: type.s, a: 1, color: type.color, pts: type.pts, catchable: true });
+  const sp = setInterval(() => {
+    let r = Math.random(), t = r < 0.2 ? { color: '#ef4444', pts: -2, s: 8 } : (r < 0.45 ? { color: '#38bdf8', pts: 3, s: 11 } : { color: '#fde047', pts: 1, s: 8 });
+    shoots.push({ x: Math.random()*w*0.8, y: -10, l: 110, s: t.s, a: 1, color: t.color, pts: t.pts, catchable: true });
   }, 500);
-  const gameTimer = setInterval(() => {
+  const tm = setInterval(() => {
     timeLeft--; btn.innerText = `🌠 Điểm: ${score} (${timeLeft}s)`;
-    if (timeLeft <= 0) {
-      clearInterval(spawnInt); clearInterval(gameTimer); gameActive = false; btn.classList.remove('active'); btn.innerText = '🎮 Gian trò chơi';
-      let earned = Math.max(5, score * 2); addDust(earned);
-      showToast(`⏱️ Hết giờ! Điểm: ${score} — Nhận được +${earned} Bụi sao ✨`);
-    }
+    if (timeLeft <= 0) { clearInterval(sp); clearInterval(tm); gameActive = false; btn.classList.remove('active'); btn.innerText = '🎮 Gian trò chơi'; let e = Math.max(5, score*2); addDust(e); showToast(`⏱️ Hết giờ! Điểm: ${score} (+${e} Bụi sao ✨)`); }
   }, 1000);
 }
 
 function startMemoryGame() {
-  const grid = document.getElementById('memGrid'); grid.innerHTML = '';
-  for (let i = 0; i < 9; i++) {
-    let cell = document.createElement('div'); cell.className = 'mem-cell';
-    cell.onclick = () => clickMemCell(i, cell); grid.appendChild(cell);
-  }
+  const g = document.getElementById('memGrid'); g.innerHTML = '';
+  for (let i = 0; i < 9; i++) { let cell = document.createElement('div'); cell.className = 'mem-cell'; cell.onclick = () => clickMemCell(i, cell); g.appendChild(cell); }
   memSeq = []; memLevel = 1; nextMemRound();
 }
 
 function nextMemRound() {
-  memUser = []; memLock = true;
-  document.getElementById('memStatus').innerText = `Cấp độ ${memLevel}: Quan sát thứ tự sao sáng...`;
-  memSeq.push(Math.floor(Math.random() * 9));
-  const cells = document.querySelectorAll('.mem-cell');
-  memSeq.forEach((idx, i) => {
-    setTimeout(() => {
-      cells[idx].classList.add('lit'); playPop(440 + idx * 45);
-      setTimeout(() => cells[idx].classList.remove('lit'), 350);
-      if (i === memSeq.length - 1) setTimeout(() => { memLock = false; document.getElementById('memStatus').innerText = `Đến lượt bạn! Bấm lại đúng ${memSeq.length} ngôi sao.`; }, 450);
-    }, (i + 1) * 650);
-  });
+  memUser = []; memLock = true; document.getElementById('memStatus').innerText = `Cấp ${memLevel}: Quan sát thứ tự sao sáng...`;
+  memSeq.push(Math.floor(Math.random()*9)); const cells = document.querySelectorAll('.mem-cell');
+  memSeq.forEach((idx, i) => setTimeout(() => { cells[idx].classList.add('lit'); playPop(440+idx*45); setTimeout(() => cells[idx].classList.remove('lit'), 350); if (i === memSeq.length-1) setTimeout(() => { memLock = false; document.getElementById('memStatus').innerText = `Đến lượt bạn! Bấm lại ${memSeq.length} sao.`; }, 450); }, (i+1)*650));
 }
 
 function clickMemCell(idx, cell) {
   if (memLock) return;
-  cell.classList.add('lit'); playPop(440 + idx * 45);
-  setTimeout(() => cell.classList.remove('lit'), 200);
-  memUser.push(idx);
-  if (memUser[memUser.length - 1] !== memSeq[memUser.length - 1]) {
-    memLock = true; document.getElementById('memStatus').innerText = `❌ Sai thứ tự rồi! Bạn đạt Cấp độ ${memLevel}.`;
-    return;
-  }
-  if (memUser.length === memSeq.length) {
-    memLock = true; addDust(memLevel * 5);
-    document.getElementById('memStatus').innerText = `✅ Chuẩn xác! +${memLevel * 5} Bụi sao ✨`;
-    memLevel++; setTimeout(nextMemRound, 1000);
-  }
+  cell.classList.add('lit'); playPop(440+idx*45); setTimeout(() => cell.classList.remove('lit'), 200); memUser.push(idx);
+  if (memUser[memUser.length-1] !== memSeq[memUser.length-1]) { memLock = true; document.getElementById('memStatus').innerText = `❌ Sai thứ tự! Bạn đạt Cấp ${memLevel}.`; return; }
+  if (memUser.length === memSeq.length) { memLock = true; addDust(memLevel*5); document.getElementById('memStatus').innerText = `✅ Chuẩn! +${memLevel*5} Bụi sao ✨`; memLevel++; setTimeout(nextMemRound, 1000); }
 }
